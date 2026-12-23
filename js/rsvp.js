@@ -1,0 +1,45 @@
+import { $ } from "./dom.js";
+import { saveRsvp } from "./firebase.js";
+import { butterflies } from "./effects.js";
+import { unlockGallery } from "./gallery.js";
+export function initRsvp() {
+    const form = $("form"), send = $("send");
+    const thanks = $("thanks");
+    const choice = () => new FormData(form).get("hadir");
+    form.addEventListener("change", () => {
+        const yes = choice() === "Hadir", no = choice() === "Tidak Hadir";
+        $("noBox").classList.toggle("open", no);
+        const box = form.querySelector(".choices");
+        box.classList.toggle("yes", yes);
+        box.classList.toggle("no", no);
+    });
+    thanks.addEventListener("close", () => { location.hash = "gallery"; });
+    form.onsubmit = async (e) => {
+        e.preventDefault();
+        const nama = $("nama").value.trim();
+        const kehadiran = choice();
+        if (!nama) {
+            $("status").textContent = "Isi nama lengkapmu dulu.";
+            return;
+        }
+        send.disabled = true;
+        $("status").textContent = "Mengirim…";
+        try {
+            await saveRsvp({ nama, kehadiran, ucapan: $("ucapan").value.trim() });
+            $("status").textContent = "Konfirmasi terkirim. Terima kasih!";
+            send.textContent = "Terkirim";
+            unlockGallery();
+            if (kehadiran === "Hadir") {
+                butterflies(send);
+                setTimeout(() => { location.hash = "gallery"; }, 1800);
+            }
+            else
+                thanks.showModal();
+        }
+        catch (err) {
+            console.warn(err);
+            $("status").textContent = "Gagal mengirim. Periksa internet, lalu coba lagi.";
+            send.disabled = false;
+        }
+    };
+}
