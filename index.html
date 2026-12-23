@@ -107,6 +107,12 @@ dialog[open]::backdrop{animation:fade .6s}
 @keyframes fade{from{opacity:0}}
 .shard{position:fixed;z-index:6;width:10px;height:16px;pointer-events:none;background:linear-gradient(var(--white),var(--violet));clip-path:polygon(50% 0,100% 34%,50% 100%,0 34%)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.bubbles{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;max-height:460px;overflow-y:auto;padding:12px 4px}
+.bubble{max-width:min(85%,300px);text-align:left;padding:12px 18px;border-radius:22px 22px 22px 4px;background:rgba(139,120,230,.16);border:1px solid rgba(165,201,255,.35);box-shadow:0 0 18px rgba(109,91,208,.3);overflow-wrap:anywhere;animation:pop .6s var(--ease) backwards,bob 5s ease-in-out infinite}
+.bubble:nth-child(even){border-radius:22px 22px 4px 22px;background:rgba(165,201,255,.12)}
+.bubble b{display:block;color:var(--ice)}
+@keyframes bob{50%{translate:0 -7px}}
+@media(prefers-reduced-motion:reduce){.bubble{animation:none}}
 </style>
 </head>
 <body>
@@ -146,14 +152,19 @@ dialog[open]::backdrop{animation:fade .6s}
    <div class="slide" id="noBox"><div>
     <p>See You Next Time Guys!!.</p>
    </div></div>
-   <div class="slide" id="wishBox"><div>
+   <div id="wishBox">
     <label for="ucapan">Ucapan &amp; Doa</label>
     <textarea id="ucapan" maxlength="500"></textarea>
-   </div></div>
+   </div>
    <button class="btn" id="send">Kirim Konfirmasi</button>
    <p id="status" role="status"></p>
   </form>
  </div>
+</section>
+
+<section id="wishes">
+ <h2>Wishes &amp; Prayers</h2>
+ <div class="bubbles" id="bubbles" aria-live="polite"><p>Belum ada ucapan.</p></div>
 </section>
 
 <section id="gallery" hidden>
@@ -197,16 +208,49 @@ const $ = id => document.getElementById(id);
 const demo = firebaseConfig.apiKey.startsWith("ISI_");
 if (demo) $("status").textContent = "Mode demo: data belum disimpan.";
 
-async function save(data) {
-  if (demo) return;
-  const base = "https://www.gstatic.com/firebasejs/10.12.2/";
-  const { initializeApp, getApps, getApp } = await import(base + "firebase-app.js");
-  const { getFirestore, collection, addDoc, serverTimestamp } = await import(base + "firebase-firestore.js");
-  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-  const write = addDoc(collection(getFirestore(app), "rsvp"), { ...data, createdAt: serverTimestamp() });
+let firestore;
+function connect() {
+  return firestore ??= (async () => {
+    const base = "https://www.gstatic.com/firebasejs/10.12.2/";
+    const { initializeApp } = await import(base + "firebase-app.js");
+    const fs = await import(base + "firebase-firestore.js");
+    return { fs, db: fs.getFirestore(initializeApp(firebaseConfig)) };
+  })().catch(err => { firestore = undefined; throw err; });
+}
+
+async function add(name, data) {
+  const { fs, db } = await connect();
+  const write = fs.addDoc(fs.collection(db, name), { ...data, createdAt: fs.serverTimestamp() });
   const timeout = new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 12000));
   await Promise.race([write, timeout]);
 }
+
+async function save(data) {
+  if (demo) return;
+  await add("rsvp", data);
+  // Salinan publik untuk bubble: hanya nama dan ucapan
+  if (data.ucapan) await add("ucapan", { nama: data.nama, ucapan: data.ucapan }).catch(console.warn);
+}
+
+// Bubble ucapan (30 terbaru, update otomatis)
+async function loadWishes() {
+  if (demo) return;
+  const { fs, db } = await connect();
+  const q = fs.query(fs.collection(db, "ucapan"), fs.orderBy("createdAt", "desc"), fs.limit(30));
+  fs.onSnapshot(q, snap => {
+    if (snap.empty) return;
+    document.getElementById("bubbles").replaceChildren(...snap.docs.map((doc, i) => {
+      const { nama, ucapan } = doc.data();
+      const el = document.createElement("div"), who = document.createElement("b");
+      el.className = "bubble";
+      el.style.animationDelay = `${i % 8 * .1}s, ${i % 5 * .6}s`;
+      who.textContent = nama;
+      el.append(who, ucapan); // sebagai teks, bukan HTML
+      return el;
+    }));
+  }, console.warn);
+}
+loadWishes().catch(console.warn);
 
 // Musik
 const song = $("song"), music = $("music"); song.loop = true; song.volume = .5;
@@ -279,7 +323,6 @@ const form = $("form");
 form.addEventListener("change", e => {
   if (e.target.name !== "hadir") return;
   const yes = e.target.value === "Hadir";
-  $("wishBox").classList.toggle("open", yes);
   $("noBox").classList.toggle("open", !yes);
   const box = form.querySelector(".choices");
   box.classList.toggle("yes", yes);
@@ -291,12 +334,12 @@ form.onsubmit = async e => {
   const kehadiran = form.elements.hadir.value;
   if (!nama) { $("status").textContent = "Isi nama lengkapmu dulu."; return; }
   const data = { nama, kehadiran };
-  if (kehadiran === "Hadir") data.ucapan = $("ucapan").value.trim();
+  data.ucapan = $("ucapan").value.trim();
   $("send").disabled = true;
   $("status").textContent = "Mengirim…";
   try {
     await save(data);
-    $("status").textContent = demo ? "Mode demo: data belum disimpan." : "Konfirmasi terkirim. Terima kasih!";
+    $("status").textContent = demo ? "Mode demo: data belum disimpan." : "Confirmation Sent. Thank you!";
     $("send").textContent = "Terkirim";
     if (kehadiran === "Hadir") { burst($("send")); setTimeout(openGallery, 900); }
     else $("thanks").showModal();
