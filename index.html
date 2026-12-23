@@ -144,7 +144,7 @@ dialog[open]::backdrop{animation:fade .6s}
     </div>
    </fieldset>
    <div class="slide" id="noBox"><div>
-    <p>Sayang sekali, semoga kita bisa bertemu di lain waktu.</p>
+    <p>See You Next Time Guys!!.</p>
    </div></div>
    <div class="slide" id="wishBox"><div>
     <label for="ucapan">Ucapan &amp; Doa</label>
@@ -168,8 +168,8 @@ dialog[open]::backdrop{animation:fade .6s}
 </footer>
 
 <dialog id="thanks">
- <h2>Terima kasih</h2>
- <p>Terima kasih atas konfirmasinya, Treesha sangat menghargai doa dan perhatianmu!</p>
+ <h2>Thank You</h2>
+ <p>Thank you for your confirmation, we are waiting for you!</p>
  <form method="dialog"><button class="btn">Lihat Galeri</button></form>
 </dialog>
 <dialog id="lightbox" aria-label="Foto diperbesar">
@@ -182,10 +182,8 @@ dialog[open]::backdrop{animation:fade .6s}
 </dialog>
 
 <script type="module">
-/* =====================================================
-   ISI BAGIAN INI dengan firebaseConfig milikmu:
-   Firebase Console > Project settings > Your apps > Web
-   ===================================================== */
+
+//FIREBASE API
 const firebaseConfig = {
   apiKey: "AIzaSyBXxl3KMiGfz1S3XOoG35PpSjwPZPKYO2w",
   authDomain: "hsstresha.firebaseapp.com",
@@ -194,7 +192,6 @@ const firebaseConfig = {
   messagingSenderId: "952642835570",
   appId: "1:952642835570:web:bfaf6cfbca7214c8c3deeb"
 };
-/* ============ Batas bagian yang perlu diisi ============ */
 
 const $ = id => document.getElementById(id);
 const demo = firebaseConfig.apiKey.startsWith("ISI_");
@@ -211,7 +208,7 @@ async function save(data) {
   await Promise.race([write, timeout]);
 }
 
-/* Musik */
+// Musik
 const song = $("song"), music = $("music"); song.loop = true; song.volume = .5;
 const play = () => song.play().catch(() => {}); // diblokir atau file belum ada
 song.onplay = () => { music.textContent = "❚❚"; music.setAttribute("aria-label", "Jeda musik"); };
@@ -220,13 +217,13 @@ music.onclick = () => song.paused ? play() : song.pause();
 play();
 $("open").onclick = () => { play(); $("rsvp").scrollIntoView({ behavior: "smooth" }); };
 
-/* Animasi muncul saat scroll */
+// Scroll Animation
 const seen = new IntersectionObserver(list => list.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add("show"); seen.unobserve(e.target); }
 }), { threshold: .1 });
 document.querySelectorAll(".reveal").forEach(el => seen.observe(el));
 
-/* Galeri: ubah angka 8 jika jumlah foto berbeda */
+//Galerry
 const photos = Array.from({ length: 8 }, (_, i) => `foto${i + 1}.jpg`);
 let current = 0;
 const show = i => {
@@ -259,7 +256,7 @@ function openGallery() {
 }
 $("thanks").addEventListener("close", openGallery);
 
-/* Ledakan kristal saat konfirmasi Hadir */
+//Explosive Crystal (Hadir)
 function burst(el) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const r = el.getBoundingClientRect();
@@ -277,7 +274,7 @@ function burst(el) {
   }
 }
 
-/* RSVP */
+//RSVP
 const form = $("form");
 form.addEventListener("change", e => {
   if (e.target.name !== "hadir") return;
@@ -310,7 +307,7 @@ form.onsubmit = async e => {
   }
 };
 
-/* Partikel bintang */
+//Star Particle
 const c = $("stars"), x = c.getContext("2d");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let stars = [];
