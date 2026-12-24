@@ -32,6 +32,8 @@ $("break").onclick = () => {
   $("envelope").classList.add("opened");
   setTimeout(() => {
     $("envelope").classList.add("gone");
+    history.replaceState(null, "", "#home"); // selalu ke Home
+    route();
     // putar ulang animasi halaman setelah amplop hilang
     const page = document.querySelector<HTMLElement>(".page.active")!;
     page.classList.remove("active");
