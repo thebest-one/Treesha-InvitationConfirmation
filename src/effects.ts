@@ -1,26 +1,36 @@
 import { $, calm } from "./dom.js";
 
-// Gambar kupu-kupu dari kupu2.jpg; warna latar (sudut kiri atas) dibuat transparan
-const sprite: Promise<string> = new Promise((done, fail) => {
-  const img = new Image();
-  img.onload = () => {
-    const c = document.createElement("canvas");
-    c.width = 160;
-    c.height = Math.round(160 * img.height / img.width);
-    const x = c.getContext("2d")!;
-    x.drawImage(img, 0, 0, c.width, c.height);
-    const data = x.getImageData(0, 0, c.width, c.height), p = data.data;
-    const bg = [p[0], p[1], p[2]];
-    for (let i = 0; i < p.length; i += 4) {
-      const diff = Math.hypot(p[i] - bg[0], p[i + 1] - bg[1], p[i + 2] - bg[2]);
-      if (diff < 70) p[i + 3] = Math.max(0, (diff - 35) / 35 * 255);
-    }
-    x.putImageData(data, 0, 0);
-    done(c.toDataURL());
-  };
-  img.onerror = () => fail(new Error("kupu2.jpg tidak ditemukan"));
-  img.src = "img/kupu2.jpg";
-});
+// Muat gambar JPG lalu buat warna latar (piksel kiri atas) jadi transparan,
+// sehingga foto kupu-kupu/kristal dari user bisa dipakai sebagai hiasan
+function chromaKey(src: string, width = 160): Promise<string> {
+  return new Promise((done, fail) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = width;
+      c.height = Math.round(width * img.height / img.width);
+      const x = c.getContext("2d")!;
+      x.drawImage(img, 0, 0, c.width, c.height);
+      const data = x.getImageData(0, 0, c.width, c.height), p = data.data;
+      const bg = [p[0], p[1], p[2]];
+      for (let i = 0; i < p.length; i += 4) {
+        const diff = Math.hypot(p[i] - bg[0], p[i + 1] - bg[1], p[i + 2] - bg[2]);
+        if (diff < 70) p[i + 3] = Math.max(0, (diff - 35) / 35 * 255);
+      }
+      x.putImageData(data, 0, 0);
+      done(c.toDataURL());
+    };
+    img.onerror = () => fail(new Error(`${src} tidak ditemukan`));
+    img.src = src;
+  });
+}
+
+// Kupu kecil (kupu2.jpg) & kupu besar (kupuBesar.jpg, resolusi lebih tinggi)
+const sprite: Promise<string> = chromaKey("img/kupu2.jpg");
+const spriteBesar: Promise<string> = chromaKey("img/kupuBesar.jpg", 320);
+// Kristal hiasan latar dari foto user: img/crystal1.jpg s/d crystal3.jpg
+const crystalSprites: Promise<string[]> =
+  Promise.all([1, 2, 3].map(n => chromaKey(`img/crystal${n}.jpg`, 220).catch(() => "")));
 
 export async function butterflies(from: Element, count = 14): Promise<void> {
   if (calm) return;
@@ -52,6 +62,36 @@ export async function butterflies(from: Element, count = 14): Promise<void> {
 
 export function starfield(): void {
   const c = $<HTMLCanvasElement>("stars"), x = c.getContext("2d")!;
+  // Sinar bintang berbentuk kelopak melengkung (quadratic curve) dengan denyut halus,
+  // sedikit miring & berayun perlahan agar terlihat hidup, bukan silang yang kaku
+  const drawSparkle = (px: number, py: number, len: number, glow: number, t: number, seed: number): void => {
+    const sway = Math.sin(t / 1600 + seed * 9) * .22;
+    const halo = x.createRadialGradient(px, py, 0, px, py, len * .8);
+    halo.addColorStop(0, `rgba(255,255,255,${.5 + .4 * glow})`);
+    halo.addColorStop(.45, `rgba(214,232,255,${.18 + .18 * glow})`);
+    halo.addColorStop(1, "rgba(214,232,255,0)");
+    x.save();
+    x.globalAlpha = 1;
+    x.shadowBlur = 0;
+    x.fillStyle = halo;
+    x.beginPath();
+    x.arc(px, py, len * .8, 0, 7);
+    x.fill();
+    x.translate(px, py);
+    x.fillStyle = `rgba(255,255,255,${.5 + .5 * glow})`;
+    for (let k = 0; k < 4; k++) {
+      const w = len * .17, tilt = k * Math.PI / 2 + sway * (k % 2 ? -1 : 1);
+      x.save();
+      x.rotate(tilt);
+      x.beginPath();
+      x.moveTo(0, -len);
+      x.quadraticCurveTo(w, -len * .32, 0, 0);
+      x.quadraticCurveTo(-w, -len * .32, 0, -len);
+      x.fill();
+      x.restore();
+    }
+    x.restore();
+  };
   const stars = Array.from({ length: 80 }, () => [Math.random(), Math.random(), Math.random() * 7]);
   const draw = (t: number): void => {
     if (c.width !== innerWidth || c.height !== innerHeight) { c.width = innerWidth; c.height = innerHeight; }
@@ -66,10 +106,8 @@ export function starfield(): void {
       x.beginPath();
       x.arc(px, py, .8 + p / 6, 0, 7);
       x.fill();
-      if (i % 7 === 0) { // bintang berkilau berbentuk silang
-        const long = 4 + 9 * glow;
-        x.fillRect(px - long, py - .6, long * 2, 1.2);
-        x.fillRect(px - .6, py - long, 1.2, long * 2);
+      if (i % 7 === 0) { // bintang berkilau: silang lembut & organik, bukan garis kaku
+        drawSparkle(px, py, 4 + 10 * glow, glow, t, p);
       }
     });
     const m = (t % 6000) / 900; // bintang jatuh tiap 6 detik
@@ -116,5 +154,84 @@ export function sparkleOnClick(): void {
         { transform: `translate(${Math.cos(a) * far}px, ${Math.sin(a) * far}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
       ]);
     }
+  });
+}
+
+// Kupu-kupu crystal BESAR: HANYA SATU, lewat sekali saja dari kanan bawah
+// ke atas kiri. Jalurnya satu lengkungan lembut (kurva bezier), tanpa rotasi,
+// lalu hilang. delay dipakai supaya penerbangan berurutan (tidak dua kupu sekaligus).
+// Kalau img/kupuBesar.jpg tidak ada, animasi dilewati diam-diam
+let kupuBesarTerbang = false;
+export async function bigButterflies(delay = 0): Promise<void> {
+  if (calm) return;
+  const src = await spriteBesar.catch(() => "");
+  if (!src) return;
+  if (kupuBesarTerbang) return; // maksimal satu kupu besar di layar
+  kupuBesarTerbang = true;
+  const b = document.createElement("div"), img = new Image();
+  b.className = "fly besar";
+  img.alt = "";
+  img.src = src;
+  img.style.animationDuration = ".9s"; // kepakan lambat & luwes
+  b.append(img);
+  const w = innerWidth, h = innerHeight;
+  const size = Math.max(130, Math.min(200, w * .17)); // lebih besar agar jelas
+  b.style.width = `${size}px`;
+  b.style.left = "0px";
+  b.style.top = "0px";
+  document.body.append(b);
+  // Kurva bezier: mulai kanan bawah, sedikit melengkung lewat tengah-atas, berakhir kiri atas
+  const sx = w * .94, sy = h * .90;
+  const ex = -size, ey = -size * .6;
+  const cx = w * .48, cy = h * .22; // titik kontrol: lengkungan ke arah atas tengah
+  const path = Array.from({ length: 61 }, (_, n) => {
+    const t = n / 60, u = 1 - t;
+    const px = u * u * sx + 2 * u * t * cx + t * t * ex;
+    const py = u * u * sy + 2 * u * t * cy + t * t * ey;
+    return {
+      transform: `translate(${px - size / 2}px, ${py - size / 2}px)`,
+      opacity: Math.min(1, t * 10, (1 - t) * 3.5) // cepat tampak, memudar hanya di ujung
+    };
+  });
+  // percepatan luwes: lambat di awal, melaju di tengah, melambat di akhir
+  b.animate(path, { duration: 4600, easing: "ease-in-out", fill: "both" }).onfinish = () => {
+    b.remove();
+    kupuBesarTerbang = false;
+  };
+}
+
+// Pasang foto crystal1-3.jpg sebagai kristal hiasan latar.
+// Kalau foto gagal dimuat, kristal CSS bawaan tetap dipakai
+export async function initCrystalImages(): Promise<void> {
+  const sprites = (await crystalSprites).filter(Boolean);
+  if (!sprites.length) return;
+  document.querySelectorAll<HTMLElement>(".crystals i").forEach((el, i) => {
+    const img = new Image();
+    img.alt = "";
+    img.src = sprites[i % sprites.length];
+    img.onload = () => {
+      el.classList.add("img");
+      el.style.clipPath = "none";
+      el.style.background = "none";
+      el.append(img);
+    };
+  });
+}
+
+// Hiasan kristal FOTO besar di sudut layar, tata letaknya seperti poster (gambar 2):
+// menjuntai di kiri/kanan atas, gugus kristal di kiri/kanan bawah, dan aksen kecil di tengah.
+// Semua memakai img/crystal1.jpg s/d crystal3.jpg; slot tanpa foto otomatis dibuang
+export async function initCrystalArt(): Promise<void> {
+  const sprites = await crystalSprites;
+  const slots = [...document.querySelectorAll<HTMLElement>(".crystal-art i")];
+  if (!sprites.filter(Boolean).length) return;
+  slots.forEach((el, i) => {
+    const src = sprites[i % sprites.length];
+    if (!src) { el.remove(); return; }
+    const img = new Image();
+    img.alt = "";
+    img.onload = () => { el.classList.add("ok"); el.append(img); };
+    img.onerror = () => el.remove();
+    img.src = src;
   });
 }

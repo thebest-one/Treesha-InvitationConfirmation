@@ -4,6 +4,7 @@ let current = 0;
 function show(i) {
     current = (i + photos.length) % photos.length;
     $("big").src = photos[current];
+    $("cap").textContent = `Foto ${current + 1} dari ${photos.length}`;
 }
 export function unlockGallery() {
     $("grid").hidden = false;
@@ -22,7 +23,8 @@ export function initGallery() {
         b.style.animationDelay = `${i * .08}s`;
         const img = new Image();
         img.alt = `Foto ${i + 1}`;
-        img.onerror = () => { img.remove(); b.textContent = src; b.disabled = true; };
+        // foto yang tidak ada cukup dibuang supaya galeri rapi (mis. hanya 5 foto)
+        img.onerror = () => b.remove();
         img.src = src;
         b.append(img);
         b.onclick = () => { show(i); box.showModal(); };
@@ -31,6 +33,15 @@ export function initGallery() {
     $("prev").onclick = () => show(current - 1);
     $("next").onclick = () => show(current + 1);
     $("close").onclick = () => box.close();
+    // Unduh foto yang sedang dibuka di modal (same-origin, jadi attribute download berfungsi)
+    $("dl").onclick = () => {
+        const a = document.createElement("a");
+        a.href = $("big").src;
+        a.download = `treesha-foto-${current + 1}.jpg`;
+        document.body.append(a);
+        a.click();
+        a.remove();
+    };
     try {
         if (localStorage.getItem("rsvp-done"))
             unlockGallery();

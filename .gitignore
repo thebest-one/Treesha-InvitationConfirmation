@@ -1,0 +1,19 @@
+# Library dari npm
+node_modules/
+
+# Log Firebase dan npm
+firebase-debug.log
+*.log
+
+# Folder sementara Firebase
+.firebase/
+
+# File rahasia
+.env
+serviceAccount*.json
+*firebase-adminsdk*.json
+
+# File sampah Windows / Mac
+Thumbs.db
+desktop.ini
+.DS_Store
