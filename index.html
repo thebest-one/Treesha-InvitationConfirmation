@@ -6,11 +6,17 @@
 <title>Treesha's Sweet Seventeen</title>
 <link rel="icon" type="image/jpeg" href="img/logo.jpg">
 <link rel="apple-touch-icon" href="img/logo.jpg">
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Alex+Brush&family=Cinzel:wght@700;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Alex+Brush&family=Pinyon+Script&family=Cinzel:wght@700;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
+<div class="crystals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="envelope">
+ <p class="sign">Treesha's Sweet Seventeen</p>
+ <div class="env"><div class="letter">You're Invited</div><div class="front"></div><div class="flap"></div><div class="wax">T</div></div>
+ <button class="btn" id="break" type="button">Buka Undangan</button>
+</div>
 <nav id="nav"><img class="logo" src="img/logo.jpg" alt="Logo" onerror="this.remove()"><a href="#home">Home</a><a href="#about">About</a><a href="#confirmation">Confirmation</a><a href="#gallery">Gallery</a><a href="#wishes">Wishes</a></nav>
 <button id="music" type="button" aria-label="Putar musik">▶</button>
 <audio id="song" src="musik.mp3" loop preload="auto"></audio>
@@ -22,16 +28,17 @@
  <h1>Treesha's</h1>
  <p class="seventeen">SWEET SEVENTEEN</p>
  <p>Join me in celebrating my 17th birthday!</p>
- <button class="btn" id="open" type="button">Buka Undangan</button>
+ <button class="btn" id="open" type="button">Lihat Detail Acara</button>
 </section>
 <section class="page" id="about">
  <h2>About the Party</h2>
- <div class="glass show"><strong>Saturday, 16 January 2027</strong><p>Pukul 18.00 WIB<br>Luminar Executive Lounge &amp; Kitchen</p>
+ <div class="glass show"><strong>Saturday, 16 January 2027</strong><p>Pukul 18.00 WIB<br>Laminar Executive Lounge &amp; Kitchen</p>
   <p class="addr">Ruko Taman Harapan Indah, Jl. Letda Abdul Rozak, Palembang</p>
-  <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Luminar+Executive+Lounge+Palembang&query_place_id=ChIJR0bzQwl3Oy4RrSUWVghIIYs">Buka di Google Maps</a></div>
+  <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Laminar+Executive+Lounge+Palembang&query_place_id=ChIJR0bzQwl3Oy4RrSUWVghIIYs">Buka di Google Maps</a></div>
  <div class="glass show"><strong>Dress Code</strong>
-  <div class="dress"><span style="--c:#FFF1A8">Butter Yellow</span><span style="--c:#FFFFFF">Putih</span><span style="--c:#191970">Midnight Blue</span></div></div>
- <div class="glass show"><p>Your presence would mean a lot to me.</p><strong>TREESHA</strong></div>
+  <div class="dress"><span style="--c:#FFF1A8">Butter Yellow</span><span style="--c:#FFFFFF">Putih</span><span style="--c:#191970">Blue</span></div></div>
+ <div class="glass show"><strong>Menuju Hari Bahagia</strong><div class="count" id="count" role="timer"></div></div>
+ <div class="glass show"><p>Your presence would mean a lot to me.</p><p class="sign">Treesha</p></div>
  <a class="btn" href="#confirmation">Konfirmasi Kehadiran</a>
 </section>
 <section class="page" id="confirmation">

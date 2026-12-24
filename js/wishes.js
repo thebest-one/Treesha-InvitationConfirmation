@@ -26,8 +26,11 @@ export function initWishes() {
     watchWishes(wishes => {
         const first = !all.length;
         all = wishes;
-        if (!all.length)
+        if (!all.length) {
+            slots.forEach(s => s.classList.add("off"));
+            $("bubbles").innerHTML = "<p>Belum ada ucapan.</p>";
             return;
+        }
         if (first)
             slots.slice(0, all.length).forEach(swap);
         $("bubbles").replaceChildren(...all.map((w, i) => {
