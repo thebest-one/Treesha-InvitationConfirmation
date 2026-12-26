@@ -260,7 +260,7 @@ nav a{flex:0 0 auto;min-height:52px;padding:5px 12px;font-size:.66rem}
 .env:hover,.env:focus-visible{transform:translateY(-8px) rotate(-1deg);box-shadow:0 0 64px var(--lilac),0 30px 60px rgba(0,0,0,.55)}
 .env:active{transform:scale(.96)}
 .env>*{position:absolute}
-.letter{inset:8% 7%;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,#FFFEF8,#F3EEDD);color:#0B132B;border-radius:6px;transition:transform 1.4s .5s cubic-bezier(.3,1.18,.42,1);box-shadow:inset 0 0 0 1px rgba(231,200,120,.4),inset 0 0 22px rgba(139,120,230,.12)}
+.letter{inset:8% 7%;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,#FFFEF8,#F3EEDD);color:#0B132B;border-radius:6px;transition:transform 1.4s .5s cubic-bezier(.3,1.18,.42,1),opacity .7s ease .5s;box-shadow:inset 0 0 0 1px rgba(231,200,120,.4),inset 0 0 22px rgba(139,120,230,.12)}
 /* Surat tidak polos: bingkai rambut ganda + ornamen sudut + tekstur titik halus */
 .letter::before{content:'';position:absolute;inset:7px;border:1px solid rgba(185,138,47,.5);border-radius:4px;pointer-events:none}
 .letter::after{content:'';position:absolute;inset:11px;border:1px solid rgba(185,138,47,.22);border-radius:3px;pointer-events:none;background:radial-gradient(rgba(185,138,47,.14) 1px,transparent 1.4px) 0 0/14px 14px}
@@ -270,14 +270,29 @@ nav a{flex:0 0 auto;min-height:52px;padding:5px 12px;font-size:.66rem}
 .letter .invited{font-family:'Dancing Script',cursive;font-weight:700;font-size:2.7rem;line-height:1;color:#14142b;margin:0;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 /* Slot gambar surat milik sendiri (opsional): img/suratTertutup.jpg & img/suratTerbuka.jpg.
    Kalau file belum diisi, elemennya tidak dibuat dan tampilan ungu bawaan tetap dipakai */
-.surat-img{inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px;opacity:0;transition:opacity .9s;pointer-events:none}
+.surat-img{inset:0;width:100%;height:100%;object-fit:fill;border-radius:8px;opacity:0;transition:opacity .9s;pointer-events:none}
 .surat-img.on{opacity:1}
+/* Kotak amplop jadi transparan saat gambar desain dipakai, supaya glow di tepi
+   gambar menyatu dengan latar bintang (gambar PNG sudah pas 3:2, cover tidak memotong) */
+.env.ada-tutup,.env.ada-buka{background:transparent;box-shadow:none;border-radius:0}
+.env.ada-tutup:hover,.env.ada-tutup:focus-visible,.env.ada-buka:hover,.env.ada-buka:focus-visible{box-shadow:none}
 .env.ada-tutup .front,.env.ada-tutup .flap,.env.ada-tutup .seal-orn{visibility:hidden}
+/* Saat tertutup, surat (kartu krem) juga disembunyikan karena kotak amplop transparan */
+.env.ada-tutup .letter{visibility:hidden;opacity:0}
+.opened .env.ada-tutup .letter{visibility:visible;opacity:1}
 .env.ada-tutup .surat-img.tutup{z-index:4}
 .env.ada-buka .front{visibility:hidden}
-.env.ada-buka .surat-img.buka{z-index:0}
+/* Gambar terbuka lebih besar dari kotak amplop (bentuknya tinggi, flap naik ke atas),
+   flap berada di belakang surat; pocket tetap sejajar dengan amplop */
+.env.ada-buka .surat-img.buka{z-index:0;object-fit:contain;top:-28%;left:-24%;width:148%;height:152%}
+/* Perbaikan: gambar amplop TERBUKA tidak boleh terlihat selama surat masih tertutup.
+   (Dulu class .on membuatnya opacity:1 sehingga tampak dua amplop bertumpuk)
+   Sekarang: gambar tertutup memudar cepat, gambar terbuka muncul sedikit terlambat
+   sambil naik-membesar → transisi terasa smooth */
+.surat-img.buka{opacity:0;scale:.96;transition:opacity 1s ease .5s,scale 1.4s var(--ease) .5s}
+.surat-img.tutup{transition:opacity .7s ease}
 .opened .surat-img.tutup{opacity:0}
-.opened .surat-img.buka{opacity:1}
+.opened .surat-img.buka{opacity:1;scale:1}
 .front{inset:0;z-index:2;background:linear-gradient(160deg,var(--lilac),var(--violet));clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:8px}
 .flap{inset:0 0 40% 0;z-index:3;background:linear-gradient(#a99af5,#7564d6);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform 1.15s cubic-bezier(.6,.04,.26,1),z-index 0s .5s}
 /* Ornamen intan kecil di ujung flap (tanpa huruf) */
@@ -285,7 +300,7 @@ nav a{flex:0 0 auto;min-height:52px;padding:5px 12px;font-size:.66rem}
 .opened .flap{transform:rotateX(180deg);z-index:0}
 .opened .letter{transform:translateY(-62%) rotate(-1.5deg) scale(1.02)}
 .opened .seal-orn{scale:1.9;opacity:0}
-.opened .hint{opacity:0}
+.opened .hint{animation:none;opacity:0}
 #envelope.gone{opacity:0;transform:scale(1.15);visibility:hidden}
 @keyframes hover{50%{translate:0 -10px}}
 .count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;font:700 .7rem var(--caps)}
@@ -423,16 +438,37 @@ nav a{flex:0 0 auto;min-height:52px;padding:5px 12px;font-size:.66rem}
 .tl-item:nth-child(even) .photo{translate:64px 0}
 .tl-item.show .photo{opacity:1;translate:0 0}
 .tl-item.show::before{opacity:1}
-/* Layar kecil: garis di kiri, semua foto di kanan garis */
+/* Revisi 8: kutipan cerita — di laptop melayang di sisi luar foto (kiri/kanan),
+   tetap terlihat saat discroll; di HP kutipan muncul di atas foto lalu menghilang */
+.tl-quote{position:absolute;top:30%;width:calc(25% - 18px);margin:0;z-index:2;
+ font:600 1.5rem/1.3 'Dancing Script',cursive;color:#E8EEFF;text-shadow:0 2px 12px rgba(9,13,32,.9),0 0 18px rgba(139,120,230,.35);
+ opacity:0;transition:opacity 1s var(--ease) .55s;pointer-events:none}
+.tl-item:nth-child(odd) .tl-quote{left:0;text-align:left}
+.tl-item:nth-child(even) .tl-quote{right:0;text-align:right}
+/* Layar lebar (laptop/PC ≥1280px): kutipan keluar dari kotak item — melayang di
+   sisi luar dengan jarak yang lebih jauh dari foto + ukuran huruf lebih besar */
+@media(min-width:1280px){
+ .tl-quote{top:26%;width:180px;font-size:2.2rem}
+ .tl-item:nth-child(odd) .tl-quote{left:auto;right:calc(100% + 40px)}
+ .tl-item:nth-child(even) .tl-quote{right:auto;left:calc(100% + 40px)}
+}
+.tl-item.show .tl-quote{opacity:1;animation:quoteFloat 4.2s ease-in-out infinite}
+@keyframes quoteFloat{50%{translate:0 -9px}}
+/* Layar kecil: layout sama dengan laptop (kiri-kanan bergantian), foto lebih kecil */
 @media(max-width:699px){
- .grid::before{left:16px}
- .tl-item,.tl-item:nth-child(odd),.tl-item:nth-child(even){width:auto;margin-left:44px;margin-right:0}
- .tl-item::before{left:-35.5px;right:auto}
- .tl-arrow,.tl-item:nth-child(even) .tl-arrow{left:-36.5px;right:auto}
- .tl-item:nth-child(odd) .photo{translate:64px 0}
- /* Di layar kecil semua foto tetap 75% dan rata kiri (menempel ke garis) */
- .tl-item .photo,.tl-item:nth-child(odd) .photo,.tl-item:nth-child(even) .photo{width:75%;margin-left:0;margin-right:auto}
+ /* Tetap kiri-kanan bergantian seperti di laptop: garis tetap di tengah,
+    foto cukup kecil supaya muat di sisi garis */
+ .tl-item,.tl-item:nth-child(odd),.tl-item:nth-child(even){width:calc(50% - 15px);margin-bottom:46px}
+ .tl-item::before{left:calc(100% + 7.5px);right:auto}
+ .tl-item:nth-child(even)::before{left:auto;right:calc(100% + 7.5px)}
+ .tl-arrow,.tl-item:nth-child(even) .tl-arrow{left:calc(100% + 6.5px);right:auto}
+ .tl-item:nth-child(even) .tl-arrow{left:auto;right:calc(100% + 6.5px)}
+ .tl-item .photo,.tl-item:nth-child(odd) .photo,.tl-item:nth-child(even) .photo{width:86%}
+ /* Di HP kutipan di atas foto: muncul sebentar lalu menghilang saat discroll */
+ .tl-quote,.tl-item:nth-child(odd) .tl-quote,.tl-item:nth-child(even) .tl-quote{position:static;width:100%;text-align:center;font-size:1.05rem;margin:0 0 8px;transition-delay:0s}
+ .tl-item.show .tl-quote{animation:quoteFade 3.4s ease-in 1.8s forwards}
  /* Di layar kecil surat naik lebih tinggi agar bintang + tulisan "You're Invited!" terlihat penuh */
  .opened .letter{transform:translateY(-85%) rotate(-1.5deg) scale(1.02)}
 }
-@media(prefers-reduced-motion:reduce){.tl-arrow{animation:none}.tl-item .photo{transition:none;opacity:1;translate:0 0}}
+@keyframes quoteFade{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.tl-arrow{animation:none}.tl-item .photo{transition:none;opacity:1;translate:0 0}.tl-quote{animation:none;opacity:1}}

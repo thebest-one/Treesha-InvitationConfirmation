@@ -54,27 +54,32 @@ function initNavScroll() {
         }
     }, true);
 }
-// Slot gambar surat milik sendiri (Revisi 7): img/suratTertutup.jpg saat amplop tertutup
-// dan img/suratTerbuka.jpg saat terbuka. Kalau file belum diisi (gagal dimuat),
-// elemennya tidak dibuat sehingga tampilan ungu bawaan tetap dipakai.
+// Slot gambar surat (Revisi 7-8): img/suratTertutup.(jpg|png) saat amplop tertutup
+// dan img/suratTerbuka.(jpg|png) saat terbuka. Kalau tidak ada file yang berhasil
+// dimuat, elemennya tidak dibuat sehingga tampilan ungu bawaan tetap dipakai.
 function initSuratImages() {
     const env = $("break");
-    const coba = (file, cls, z) => {
-        const img = new Image();
-        img.className = `surat-img ${cls}`;
-        img.alt = "";
-        img.setAttribute("aria-hidden", "true");
-        img.style.zIndex = z;
-        img.onload = () => {
-            env.append(img);
-            env.classList.add(`ada-${cls}`);
-            requestAnimationFrame(() => img.classList.add("on"));
+    const coba = (files, cls, z) => {
+        const next = (i) => {
+            if (i >= files.length)
+                return; // tidak ada satupun file → pakai tampilan ungu bawaan
+            const img = new Image();
+            img.className = `surat-img ${cls}`;
+            img.alt = "";
+            img.setAttribute("aria-hidden", "true");
+            img.style.zIndex = z;
+            img.onload = () => {
+                env.append(img);
+                env.classList.add(`ada-${cls}`);
+                requestAnimationFrame(() => img.classList.add("on"));
+            };
+            img.onerror = () => next(i + 1); // cek ekstensi berikutnya (jpg → png)
+            img.src = files[i];
         };
-        img.onerror = () => img.remove(); // belum diisi → pakai tampilan ungu bawaan
-        img.src = file;
+        next(0);
     };
-    coba("img/suratTertutup.jpg", "tutup", "4");
-    coba("img/suratTerbuka.jpg", "buka", "0");
+    coba(["img/suratTertutup.jpg", "img/suratTertutup.png"], "tutup", "4");
+    coba(["img/suratTerbuka.jpg", "img/suratTerbuka.png"], "buka", "0");
 }
 const play = initMusic();
 // Amplop sendiri adalah tombol: klik, ketuk, maupun Enter/Spasi membuka undangan

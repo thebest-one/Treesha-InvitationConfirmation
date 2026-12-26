@@ -7,7 +7,8 @@ crystal1.jpg, crystal2.jpg, crystal3.jpg (foto kristal hiasan, latar polos agar 
  PNG dengan latar transparan juga bisa)
 foto1.jpg sampai foto12.jpg (TIMELINE: foto1 = paling kecil/umur muda,
  foto12 = paling dewasa; urutan atas ke bawah. Yang tidak ada otomatis disembunyikan)
-suratTertutup.jpg (GAMBAR SURAT MILIK SENDIRI - OPSIONAL: tampil saat amplop masih TERTUTUP;
- kalau file belum diisi, otomatis tetap memakai tampilan amplop ungu bawaan)
-suratTerbuka.jpg (GAMBAR SURAT MILIK SENDIRI - OPSIONAL: tampil sebagai amplop saat surat TERBUKA,
- suratnya tetap muncul di atasnya; kalau file belum diisi, otomatis tetap memakai tampilan ungu bawaan)
+suratTertutup.png (DESAIN SURAT TERTUTUP - sudah terpasang, latar transparan.
+ Bisa diganti: taruh file sendiri dengan nama suratTertutup.jpg atau suratTertutup.png,
+ yang jpg dicek lebih dulu. Kalau dua-duanya tidak ada, otomatis memakai tampilan ungu bawaan)
+suratTerbuka.png (DESAIN SURAT TERBUKA - sudah terpasang, latar transparan. Suratnya tetap
+ muncul di atasnya. Bisa diganti dengan suratTerbuka.jpg / suratTerbuka.png milik sendiri)
