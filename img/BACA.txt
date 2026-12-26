@@ -1,7 +1,13 @@
-Taruh di folder img/:
-logo.jpg
-bg-undangan.jpg
+Taruh di folder img/ (nama file harus sama persis):
+logo.jpg (juga dipakai sebagai ikon tab browser / favicon)
+bg-undangan.jpg (latar halaman home)
 kupu2.jpg (kupu-kupu kecil, latar polos agar otomatis transparan)
 kupuBesar.jpg (kupu-kupu besar, latar polos agar otomatis transparan)
-crystal1.jpg, crystal2.jpg, crystal3.jpg (foto kristal hiasan, latar polos agar otomatis transparan)
-foto1.jpg sampai foto8.jpg (yang tidak ada akan otomatis disembunyikan)
+crystal1.jpg, crystal2.jpg, crystal3.jpg (foto kristal hiasan, latar polos agar otomatis transparan;
+ PNG dengan latar transparan juga bisa)
+foto1.jpg sampai foto12.jpg (TIMELINE: foto1 = paling kecil/umur muda,
+ foto12 = paling dewasa; urutan atas ke bawah. Yang tidak ada otomatis disembunyikan)
+suratTertutup.jpg (GAMBAR SURAT MILIK SENDIRI - OPSIONAL: tampil saat amplop masih TERTUTUP;
+ kalau file belum diisi, otomatis tetap memakai tampilan amplop ungu bawaan)
+suratTerbuka.jpg (GAMBAR SURAT MILIK SENDIRI - OPSIONAL: tampil sebagai amplop saat surat TERBUKA,
+ suratnya tetap muncul di atasnya; kalau file belum diisi, otomatis tetap memakai tampilan ungu bawaan)

@@ -50,6 +50,29 @@ function initNavScroll(): void {
   }, true);
 }
 
+// Slot gambar surat milik sendiri (Revisi 7): img/suratTertutup.jpg saat amplop tertutup
+// dan img/suratTerbuka.jpg saat terbuka. Kalau file belum diisi (gagal dimuat),
+// elemennya tidak dibuat sehingga tampilan ungu bawaan tetap dipakai.
+function initSuratImages(): void {
+  const env = $("break");
+  const coba = (file: string, cls: string, z: string) => {
+    const img = new Image();
+    img.className = `surat-img ${cls}`;
+    img.alt = "";
+    img.setAttribute("aria-hidden", "true");
+    img.style.zIndex = z;
+    img.onload = () => {
+      env.append(img);
+      env.classList.add(`ada-${cls}`);
+      requestAnimationFrame(() => img.classList.add("on"));
+    };
+    img.onerror = () => img.remove(); // belum diisi → pakai tampilan ungu bawaan
+    img.src = file;
+  };
+  coba("img/suratTertutup.jpg", "tutup", "4");
+  coba("img/suratTerbuka.jpg", "buka", "0");
+}
+
 const play = initMusic();
 // Amplop sendiri adalah tombol: klik, ketuk, maupun Enter/Spasi membuka undangan
 $("break").addEventListener("keydown", e => {
@@ -83,6 +106,7 @@ sparkleOnClick();
 initNavScroll();
 initCrystalImages();
 initCrystalArt();
+initSuratImages();
 initGallery();
 initRsvp();
 initWishes();

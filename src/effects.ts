@@ -180,21 +180,27 @@ export async function bigButterflies(delay = 0): Promise<void> {
   b.style.left = "0px";
   b.style.top = "0px";
   document.body.append(b);
-  // Kurva bezier: mulai kanan bawah, sedikit melengkung lewat tengah-atas, berakhir kiri atas
+  // Kurva bezier + ayunan lateral halus: mulai kanan bawah, melengkung lewat
+  // tengah-atas, berakhir kiri atas. Kupu sedikit miring mengikuti arah gerak
+  // dan "bernapas" (scale naik-turun lembut) supaya terlihat hidup, bukan kaku.
   const sx = w * .94, sy = h * .90;
   const ex = -size, ey = -size * .6;
   const cx = w * .48, cy = h * .22; // titik kontrol: lengkungan ke arah atas tengah
-  const path = Array.from({ length: 61 }, (_, n) => {
-    const t = n / 60, u = 1 - t;
-    const px = u * u * sx + 2 * u * t * cx + t * t * ex;
-    const py = u * u * sy + 2 * u * t * cy + t * t * ey;
+  const path = Array.from({ length: 81 }, (_, n) => {
+    const t = n / 80, u = 1 - t;
+    const sway = Math.sin(t * Math.PI * 3) * w * .012;  // goyangan samping lembut
+    const lift = Math.sin(t * Math.PI * 2) * h * .012;  // naik-turun halus
+    const px = u * u * sx + 2 * u * t * cx + t * t * ex + sway;
+    const py = u * u * sy + 2 * u * t * cy + t * t * ey - lift;
+    const rot = Math.sin(t * Math.PI * 3 - .9) * 8;     // miring mengikuti arah
+    const breath = 1 + Math.sin(t * Math.PI * 2.6) * .05; // efek bernapas
     return {
-      transform: `translate(${px - size / 2}px, ${py - size / 2}px)`,
+      transform: `translate(${px - size / 2}px, ${py - size / 2}px) rotate(${rot}deg) scale(${breath})`,
       opacity: Math.min(1, t * 10, (1 - t) * 3.5) // cepat tampak, memudar hanya di ujung
     };
   });
   // percepatan luwes: lambat di awal, melaju di tengah, melambat di akhir
-  b.animate(path, { duration: 4600, easing: "ease-in-out", fill: "both" }).onfinish = () => {
+  b.animate(path, { duration: 5200, easing: "ease-in-out", fill: "both" }).onfinish = () => {
     b.remove();
     kupuBesarTerbang = false;
   };

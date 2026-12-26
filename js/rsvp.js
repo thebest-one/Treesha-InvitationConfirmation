@@ -14,6 +14,10 @@ export function initRsvp() {
         box.classList.toggle("no", no);
     });
     thanks.addEventListener("close", () => { location.hash = "gallery"; });
+    // Popup "Thank You For Your Confirmation!" muncul SEKALI PER KUNJUNGAN
+    // (tanpa localStorage). Tidak berulang/looping selama halaman terbuka,
+    // tapi kalau halaman di-refresh boleh muncul lagi
+    let popupDitampilkan = false;
     form.onsubmit = async (e) => {
         e.preventDefault();
         const nama = $("nama").value.trim();
@@ -28,13 +32,17 @@ export function initRsvp() {
             await saveRsvp({ nama, kehadiran, ucapan: $("ucapan").value.trim() });
             $("status").textContent = "Konfirmasi terkirim. Terima kasih!";
             send.textContent = "Terkirim";
+            // Muncul sekali saja selama kunjungan ini; pengiriman berikutnya tidak berulang
             unlockGallery();
-            if (kehadiran === "Hadir") {
+            if (kehadiran === "Hadir")
                 butterflies(send);
+            if (!popupDitampilkan) {
+                popupDitampilkan = true;
+                setTimeout(() => thanks.showModal(), kehadiran === "Hadir" ? 1400 : 400);
+            }
+            else if (kehadiran === "Hadir") {
                 setTimeout(() => { location.hash = "gallery"; }, 1800);
             }
-            else
-                thanks.showModal();
         }
         catch (err) {
             console.warn(err);

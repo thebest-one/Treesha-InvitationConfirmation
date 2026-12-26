@@ -1,11 +1,14 @@
 import { $ } from "./dom.js";
-const photos = Array.from({ length: 8 }, (_, i) => `img/foto${i + 1}.jpg`);
-let current = 0;
-function show(i) {
-    current = (i + photos.length) % photos.length;
-    $("big").src = photos[current];
-    $("cap").textContent = `Foto ${current + 1} dari ${photos.length}`;
-}
+// Revisi 6: galeri berubah menjadi TIMELINE 12 foto (dari kecil sampai dewasa),
+// tersusun dari atas ke bawah, kiri-kanan bergantian di layar besar,
+// dengan grafis panah emas penunjuk alur dan animasi muncul saat discroll.
+// Modal/lightbox dihapus: foto tidak lagi bisa diklik untuk diperbesar.
+// foto1.jpg = saat paling kecil ... foto12.jpg = sekarang (sudah dewasa)
+const photos = Array.from({ length: 12 }, (_, i) => `img/foto${i + 1}.jpg`);
+const panah = `<svg class="tl-arrow" viewBox="0 0 16 32" aria-hidden="true">
+ <path d="M8 1v19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 4.5"/>
+ <path d="M2.5 16.5 8 24.5l5.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
 export function unlockGallery() {
     $("grid").hidden = false;
     $("locked").hidden = true;
@@ -15,33 +18,47 @@ export function unlockGallery() {
     catch { }
 }
 export function initGallery() {
-    const box = $("lightbox");
+    const grid = $("grid");
     photos.forEach((src, i) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "photo show";
-        b.style.animationDelay = `${i * .08}s`;
+        const item = document.createElement("div");
+        item.className = "tl-item";
+        const card = document.createElement("div");
+        card.className = "photo";
         const img = new Image();
-        img.alt = `Foto ${i + 1}`;
-        // foto yang tidak ada cukup dibuang supaya galeri rapi (mis. hanya 5 foto)
-        img.onerror = () => b.remove();
+        img.alt = "Perjalanan hidup Treesha";
+        // foto yang belum diunggah cukup dibuang (beserta panah sebelumnya) supaya timeline rapi
+        img.onerror = () => {
+            item.previousElementSibling?.querySelector(".tl-arrow")?.remove();
+            item.remove();
+        };
         img.src = src;
-        b.append(img);
-        b.onclick = () => { show(i); box.showModal(); };
-        $("grid").append(b);
+        card.append(img);
+        item.append(card);
+        if (i < photos.length - 1)
+            item.insertAdjacentHTML("beforeend", panah);
+        grid.append(item);
     });
-    $("prev").onclick = () => show(current - 1);
-    $("next").onclick = () => show(current + 1);
-    $("close").onclick = () => box.close();
-    // Unduh foto yang sedang dibuka di modal (same-origin, jadi attribute download berfungsi)
-    $("dl").onclick = () => {
-        const a = document.createElement("a");
-        a.href = $("big").src;
-        a.download = `treesha-foto-${current + 1}.jpg`;
-        document.body.append(a);
-        a.click();
-        a.remove();
-    };
+    // panah paling bawah tidak menunjuk ke mana pun, dibuang
+    grid.querySelector(".tl-item:last-of-type .tl-arrow")?.remove();
+    // Animasi timeline: tiap foto muncul menyamping ke tengah saat discroll
+    const io = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+            if (en.isIntersecting) {
+                const it = en.target;
+                it.classList.add("show");
+                const card = it.querySelector(".photo");
+                if (card)
+                    setTimeout(() => { card.style.transitionDelay = ""; }, 1200);
+                io.unobserve(it);
+            }
+        });
+    }, { threshold: .15, rootMargin: "0px 0px -40px 0px" });
+    [...grid.querySelectorAll(".tl-item")].forEach((el, i) => {
+        const card = el.querySelector(".photo");
+        if (card)
+            card.style.transitionDelay = `${Math.min(i * .06, .4)}s`;
+        io.observe(el);
+    });
     try {
         if (localStorage.getItem("rsvp-done"))
             unlockGallery();
