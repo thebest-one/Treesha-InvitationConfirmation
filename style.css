@@ -472,3 +472,19 @@ nav a{flex:0 0 auto;min-height:52px;padding:5px 12px;font-size:.66rem}
 }
 @keyframes quoteFade{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.tl-arrow{animation:none}.tl-item .photo{transition:none;opacity:1;translate:0 0}.tl-quote{animation:none;opacity:1}}
+
+/* Perbaikan: surat tidak boleh tertinggal menutupi halaman */
+#envelope.gone,#envelope.gone *{visibility:hidden!important;pointer-events:none!important}
+/* Perbaikan: amplop ungu bawaan tidak ditampilkan lagi (memakai gambar surat) */
+.env,.env:hover,.env:focus-visible{background:none;box-shadow:none}
+.env>.front,.env>.flap,.env>.seal-orn{display:none}
+#envelope .env .letter{visibility:hidden;opacity:0}
+#envelope.opened .env .letter{visibility:visible;opacity:1}
+
+/* HP: kutipan diam di sisi kosong sebelah foto, tidak memudar */
+@media(max-width:699px){
+ .tl-item .tl-quote,.tl-item:nth-child(n) .tl-quote{position:absolute;top:50%;translate:0 -50%;width:100%;margin:0;font-size:1.1rem;line-height:1.35;visibility:visible}
+ .tl-item:nth-child(odd) .tl-quote{left:calc(100% + 30px);right:auto;text-align:left}
+ .tl-item:nth-child(even) .tl-quote{right:calc(100% + 30px);left:auto;text-align:right}
+ .tl-item.show .tl-quote,.tl-item.show:nth-child(n) .tl-quote{animation:none;opacity:1}
+}

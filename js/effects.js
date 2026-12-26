@@ -55,7 +55,7 @@ export async function butterflies(from, count = 14) {
                 opacity: Math.min(1, t * 8, (1 - t) * 4)
             };
         });
-        b.animate(path, { duration: 3500 + Math.random() * 2500, delay: i * 90, fill: "both" }).onfinish = () => b.remove();
+        b.animate(path, { duration: 1000, delay: i * 250 / count, fill: "both" }).onfinish = () => b.remove();
     }
 }
 export function starfield() {
@@ -205,7 +205,7 @@ export async function bigButterflies(delay = 0) {
         };
     });
     // percepatan luwes: lambat di awal, melaju di tengah, melambat di akhir
-    b.animate(path, { duration: 5200, easing: "ease-in-out", fill: "both" }).onfinish = () => {
+    b.animate(path, { duration: 1250, easing: "ease-in-out", fill: "both" }).onfinish = () => {
         b.remove();
         kupuBesarTerbang = false;
     };

@@ -95,6 +95,7 @@ $("break").onclick = () => {
     $("envelope").classList.add("opened");
     setTimeout(() => {
         $("envelope").classList.add("gone");
+        setTimeout(() => { $("envelope").hidden = true; }, 900); // buang dari layar setelah memudar
         history.replaceState(null, "", "#home"); // selalu ke Home
         route();
         // putar ulang animasi halaman setelah amplop hilang
@@ -108,7 +109,7 @@ $("break").onclick = () => {
 $("open").onclick = () => {
     play();
     butterflies($("open"), 22);
-    setTimeout(() => { location.hash = "about"; }, 1700);
+    setTimeout(() => { location.hash = "about"; }, 1250);
 };
 starfield();
 initCountdown();
