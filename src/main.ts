@@ -22,7 +22,7 @@ function initMusic(): () => void {
   song.onplay = () => { button.textContent = "❚❚"; };
   song.onpause = () => { button.textContent = "▶"; };
   button.onclick = () => (song.paused ? play() : song.pause());
-  play();
+  
   return play;
 }
 
@@ -73,8 +73,8 @@ function initSuratImages(): void {
     };
     next(0);
   };
-  coba(["img/suratTertutup.jpg", "img/suratTertutup.png"], "tutup", "4");
-  coba(["img/suratTerbuka.jpg", "img/suratTerbuka.png"], "buka", "0");
+  coba(["img/suratTertutup.webp"], "tutup", "4");
+  coba(["img/suratTerbuka.webp"], "buka", "0");
 }
 
 const play = initMusic();
@@ -117,3 +117,6 @@ initRsvp();
 initWishes();
 addEventListener("hashchange", route);
 route();
+
+// Simpan file di HP tamu supaya kunjungan berikutnya cepat dan hemat kuota
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(console.warn);

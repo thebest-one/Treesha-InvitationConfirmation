@@ -43,6 +43,8 @@ export function initGallery(): void {
       (item.previousElementSibling as HTMLElement | null)?.querySelector(".tl-arrow")?.remove();
       item.remove();
     };
+    img.loading = "lazy"; // foto baru diunduh saat galeri dilihat
+    img.decoding = "async";
     img.src = src;
     if (kutipan[i + 1]) {
       const q = document.createElement("p");
